@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Http\Controllers\user;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+use App\Models\Application;
+
+class ApplicationController extends Controller
+{
+    public function submitApplication(Request $request) {
+        $file = $request->file('resume');
+        $filename = $file->getClientOriginalName();
+        $path = $file->storeAs('uploads', $filename, 'public');
+
+        $data = $request->only('firstname', 'lastname', 'email', 'contact', 'position', 'introduction');
+        $data['resume'] = $path;
+
+        $careers = Application::addApplication($data);
+
+        return redirect()->route('user_careers');
+    }
+}
